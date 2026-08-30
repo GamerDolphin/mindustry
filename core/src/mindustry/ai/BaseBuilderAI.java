@@ -146,40 +146,52 @@ public class BaseBuilderAI{
         }
 
         //only schedule when there's something to build.
-        if((foundPath || !calculating) && data.plans.isEmpty() && timer.get(timerStep, Mathf.lerp(placeIntervalMin, placeIntervalMax, data.team.rules().buildAiTier))){
+        if((foundPath || !calculating) && shouldPlan() && timer.get(timerStep, planInterval())){
+            planBuilds();
+        }
+    }
 
-            for(int i = 0; i < attempts; i++){
-                int range = 150;
+    protected float planInterval(){
+        return Mathf.lerp(placeIntervalMin, placeIntervalMax, data.team.rules().buildAiTier);
+    }
 
-                Position pos = randomPosition();
+    protected boolean shouldPlan(){
+        return data.plans.isEmpty();
+    }
 
-                //when there are no random positions, do nothing.
-                if(pos == null) return;
+    protected void planBuilds(){
 
-                Tmp.v1.rnd(Mathf.random(range));
-                int wx = (int)(World.toTile(pos.getX()) + Tmp.v1.x), wy = (int)(World.toTile(pos.getY()) + Tmp.v1.y);
-                Tile tile = world.tiles.getc(wx, wy);
+        for(int i = 0; i < attempts; i++){
+            int range = 150;
 
-                //try not to block the spawn point
-                if(spawner.getSpawns().contains(t -> t.within(tile, tilesize * 40f))){
-                    continue;
-                }
+            Position pos = randomPosition();
 
-                Seq<BasePart> parts = null;
+            //when there are no random positions, do nothing.
+            if(pos == null) return;
 
-                //pick a completely random base part, and place it a random location
-                //((yes, very intelligent))
-                if(tile.drop() != null && Vars.bases.forResource(tile.drop()).any()){
-                    parts = Vars.bases.forResource(tile.drop());
-                }else if(Mathf.chance(emptyChance)){
-                    parts = Vars.bases.parts;
-                }
+            Tmp.v1.rnd(Mathf.random(range));
+            int wx = (int)(World.toTile(pos.getX()) + Tmp.v1.x), wy = (int)(World.toTile(pos.getY()) + Tmp.v1.y);
+            Tile tile = world.tiles.getc(wx, wy);
 
-                if(parts != null){
-                    BasePart part = parts.random();
-                    if(tryPlace(part, tile.x, tile.y)){
-                        break;
-                    }
+            //try not to block the spawn point
+            if(spawner.getSpawns().contains(t -> t.within(tile, tilesize * 40f))){
+                continue;
+            }
+
+            Seq<BasePart> parts = null;
+
+            //pick a completely random base part, and place it a random location
+            //((yes, very intelligent))
+            if(tile.drop() != null && Vars.bases.forResource(tile.drop()).any()){
+                parts = Vars.bases.forResource(tile.drop());
+            }else if(Mathf.chance(emptyChance)){
+                parts = Vars.bases.parts;
+            }
+
+            if(parts != null){
+                BasePart part = parts.random();
+                if(tryPlace(part, tile.x, tile.y)){
+                    break;
                 }
             }
         }

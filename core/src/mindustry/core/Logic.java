@@ -560,7 +560,9 @@ public class Logic implements ApplicationListener{
                         }
                         //does not work on PvP so built-in attack maps can have it on by default without issues
                         if(rules.buildAi && !state.rules.pvp){
-                            if(data.buildAi == null) data.buildAi = new BaseBuilderAI(data);
+                            if(data.buildAi == null){
+                                data.buildAi = OS.hasProp("mindustry.llmBuildAi") ? new LlmBuildAI(data) : new BaseBuilderAI(data);
+                            }
                             data.buildAi.update();
                         }
 
